@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>LIVESCORE LATBER KHADIJAH ARCHERY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--ac:#c0392b;--bd:#e3e6ea;--ok:#1e8e5a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2328;--tx:#eceff2;--mu:#9aa3ad;--bd:#2d343b;--ac:#ff6b5b;--ok:#47c98a}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2328;--tx:#eceff2;--mu:#9aa3ad;--bd:#2d343b;--ac:#ff6b5b;--ok:#47c98a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--bd);background:var(--card)}
+h1{font-size:18px;margin:0;flex:1}
+.live{color:var(--ac);font-weight:700;font-size:12px}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto}
+nav button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:0 16px 40px;max-width:980px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right}
+.big{font-weight:700;font-size:17px}
+input,select{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.keys button{padding:14px 0;font-size:18px;font-weight:700;border-radius:10px;border:1px solid var(--bd);cursor:pointer;color:#111}
+.vX,.v10,.v9,.v6,.v5,.v4{background:#f4d03f}.v3{background:#e74c3c;color:#fff!important}.v2{background:#fff;border:1px solid #bdc3c7}.v1{background:#3498db;color:#fff!important}.vM{background:#bdc3c7}
+.arrows span{display:inline-block;min-width:28px;text-align:center;padding:4px;border-radius:50%;margin:1px;font-weight:700;color:#111}.arrows td,.arrows th{padding:4px 2px;text-align:center}
+.br{display:flex;gap:18px;overflow-x:auto;align-items:center}
+.col{display:flex;flex-direction:column;gap:14px;min-width:200px;justify-content:space-around}
+.m{border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.m div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;gap:6px}
+.m div+div{border-top:1px solid var(--bd)}
+.m .w{font-weight:700;color:var(--ok)}
+.m input{width:52px;padding:4px}
+.mu{color:var(--mu);font-size:13px}
+.so{background:var(--ac);color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
+.bd{display:none}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<header><div style="flex:1"><h1 style="flex:none">🏹 LIVESCORE LATBER KHADIJAH ARCHERY <span class="live" id="st"></span></h1><div class="mu">Minggu, 20 Desember 2026</div></div>
+<select id="cat"></select></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+var CATS=["Horsebow U9","Horsebow U12","Horsebow U15"];
+var CLUB="KHADIJAH ARCHERY",TOTAL=30,END=6,KEYS=["X","10","9","8","7","6","5","4","3","2","1","M"];
+function keysFor(c){return c==="Horsebow U9"?["X","5","4","3","2","1","M"]:["X","6","5","4","3","2","1","M"]}
+var S={players:[],m:{}},tab="live",mode="q",cat=CATS[0],selP="",CUT=8;
+function arr(p){return mode==="e"?(p.elim=p.elim||[]):p.arrows}
+function tot(A,c){var t=0;A.forEach(function(a){t+=val(a,c)});return t}
+function val(a,c){return a==="X"?(c==="Horsebow U9"?5:6):a==="M"?0:+a}
+function stat(p){var t=0,t10=0,tx=0;p.arrows.forEach(function(a){t+=val(a,p.cat);if(a==="X"){tx++;t10++}else if(a==="10")t10++});return{t:t,t10:t10,tx:tx}}
+function rank(c){return S.players.filter(function(p){return p.cat===c}).map(function(p){return{p:p,s:stat(p)}}).sort(function(a,b){return b.s.t-a.s.t||sow(c,b)-sow(c,a)})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var firebaseConfig={
+ apiKey:"AIzaSyDWkAXH6qjGoWbD_J32jFC9AKIf1285acM",
+ authDomain:"livescore-latber.firebaseapp.com",
+ projectId:"livescore-latber",
+ appId:"1:588494276860:web:9413f4d3736b38d35aaf79"
+};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth(),ref=firebase.firestore().doc("livescore/state"),user=null;
+function save(){if(!user)return;render();
+ ref.set(JSON.parse(JSON.stringify(S))).catch(function(e){alert("Gagal menyimpan: "+e.message)})}
+ref.onSnapshot(function(s){if(s.exists){S=s.data();S.players=S.players||[];S.m=S.m||{}}
+ document.getElementById("st").textContent="\u25CF LIVE";render()},
+ function(){document.getElementById("st").textContent="OFFLINE"});
+auth.onAuthStateChanged(function(u){user=u;if(u&&tab==="login")tab="input";if(!u&&tab!=="login")tab="live";render()});
+function viewLogin(){return'<div class="card"><h2>Login panitia</h2><div class="row"><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password"><button class="btn pri" id="dologin">Masuk</button></div><p class="mu">Hanya panitia yang bisa menginput skor.</p></div>'}
+function pid(){return"p"+Date.now().toString(36)+Math.floor(Math.random()*999)}
+function bracket(c){var r=rank(c).slice(0,CUT),n=r.length;if(n<1)return null;
+ var sz=8,seed={2:[[1,2]],4:[[1,4],[2,3]],8:[[1,8],[4,5],[2,7],[3,6]]}[sz],P=function(i){return i<=n?r[i-1].p:null};window.SM={};r.forEach(function(x,i){SM[x.p.id]=i+1});
+ var R=[[]],nr=sz===8?3:sz===4?2:1;
+ seed.forEach(function(s,i){var a=P(s[0]),b=P(s[1]);R[0].push({k:c+"|0|"+i,a:a,b:b,bye:!a||!b})});
+ for(var ro=1;ro<nr;ro++){R[ro]=[];for(var i=0;i<R[ro-1].length/2;i++){
+  R[ro].push({k:c+"|"+ro+"|"+i,a:win(R[ro-1][2*i]),b:win(R[ro-1][2*i+1])})}}
+ return R}
+function win(m){if(m.bye)return m.a||m.b;var s=S.m[m.k];if(!m.a||!m.b||!s||s[0]===""||s[1]===""||s[0]===s[1]||s[0]==null)return null;return+s[0]>+s[1]?m.a:m.b}
+function ordv(kind,c,t,id,done){var L=S.sr&&S.sr[kind+"|"+c+"|"+t];if(!done||!L)return 0;var i=L.indexOf(id);return i<0?0:100-i}
+function sow(c,x){return ordv("Q",c,x.s.t,x.p.id,x.p.arrows.length===TOTAL)}
+function sowE(x){return ordv("E",cat,x.e,x.p.id,x.a.length===TOTAL)}
+function nm(id){var p=S.players.find(function(x){return x.id===id});return p?p.name:""}
+function qL(){return rank(cat).map(function(x){return{id:x.p.id,t:x.s.t,done:x.p.arrows.length===TOTAL}})}
+function eL(){return rank(cat).slice(3,3+CUT).map(function(x){var A=x.p.elim||[];return{id:x.p.id,t:tot(A,cat),done:A.length===TOTAL}}).sort(function(a,b){return b.t-a.t})}
+function soMap(kind,c,L){var g={},m={};var f={};L.forEach(function(x,i){if(x.done){(g[x.t]=g[x.t]||[]).push(x.id);if(f[x.t]===undefined)f[x.t]=i}});
+ for(var t in g){if(g[t].length<2||f[t]>=(kind==="Q"?8:4))continue;var sv=(S.sr||{})[kind+"|"+c+"|"+t],ids=g[t].slice();if(sv){var o=sv.filter(function(z){return ids.indexOf(z)>-1});ids.forEach(function(z){if(o.indexOf(z)<0)o.push(z)});ids=o}
+  ids.forEach(function(id){m[id]={t:t,w:!!sv,ids:ids}})}
+ return m}
+function soGroups(kind,c,L){var m=soMap(kind,c,L),seen={},out=[];for(var id in m){var i=m[id];if(!seen[i.t]){seen[i.t]=1;out.push({kind:kind,t:i.t,ids:i.ids,w:i.w})}}return out}
+function bdg(i,id){if(!i)return"";return' <span class="so">SO'+(i.w?' ✓':'')+'</span>'}
+function viewSO(){var g=soGroups("Q",cat,qL());if(cat==="Horsebow U9")g=g.concat(soGroups("E",cat,eL()));
+ var h='<div class="card"><h2>Shoot-off (1 anak panah)</h2>';
+ if(!g.length)return h+'<p class="mu">Belum ada peserta dengan skor sama yang perlu shoot-off (peringkat 1\u20138 kualifikasi atau 1\u20134 eliminasi, setelah semua anak panah selesai).</p></div>';
+ g.forEach(function(x){h+='<div style="margin-bottom:12px"><b>'+(x.kind==="Q"?"Kualifikasi":"Eliminasi")+'</b> \u00b7 skor '+x.t+'<div class="mu" style="margin-bottom:4px">Atur posisi sesuai hasil shoot-off</div>';
+  x.ids.forEach(function(id,j){h+='<div class="row"><select data-so="'+x.kind+'|'+x.t+'|'+id+'">'+x.ids.map(function(_,k){return'<option value="'+k+'"'+(k===j?" selected":"")+'>Posisi '+(k+1)+'</option>'}).join("")+'</select><span>'+esc(nm(id))+'</span></div>'});
+  h+='</div>'});
+ return h+'<p class="mu">Posisi 1 = peringkat tertinggi di antara peserta yang seri. Bisa diubah kapan saja.</p></div>'}
+function viewSOold(){var g=soGroups("Q",cat,qL());if(cat==="Horsebow U9")g=g.concat(soGroups("E",cat,eL()));
+ var h='<div class="card"><h2>Shoot-off (1 anak panah)</h2>';
+ if(!g.length)return h+'<p class="mu">Belum ada peserta dengan skor sama yang perlu shoot-off (peringkat 1–8 kualifikasi atau 1–4 eliminasi, setelah semua anak panah selesai).</p></div>';
+ g.forEach(function(x,i){var names=x.ids.map(nm);
+  h+='<div class="row"><span style="flex:1 1 100%"><b>'+(x.kind==="Q"?"Kualifikasi":"Eliminasi")+'</b> · skor '+x.t+' · '+names.map(esc).join(", ")+'</span><input list="dl'+i+'" data-so="'+x.kind+'|'+x.t+'" placeholder="Ketik nama pemenang" value="'+esc(x.w?nm(x.w):"")+'"><datalist id="dl'+i+'">'+names.map(function(n){return'<option value="'+esc(n)+'">'}).join("")+'</datalist></div>'});
+ return h+'<p class="mu">Ketik nama pemenang shoot-off (harus salah satu peserta yang seri). Pemenang naik satu peringkat di atas peserta lain yang seri.</p></div>'}
+function viewLive(){var r=rank(cat),qm=soMap("Q",cat,qL()),h='<div class="card"><h2>Kualifikasi — '+cat+'</h2><div class="sc"><table><tr><th>#</th><th>Nama</th><th>Klub</th><th class="n">Panah</th>'+keysFor(cat).map(function(k){return'<th class="n">'+k+'</th>'}).join("")+'<th class="n">Total</th></tr>';
+ r.forEach(function(x,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(x.p.name)+bdg(qm[x.p.id],x.p.id)+'</td><td class="mu">'+CLUB+'</td><td class="n">'+x.p.arrows.length+'/'+TOTAL+'</td>'+keysFor(cat).map(function(k){return'<td class="n">'+x.p.arrows.filter(function(a){return a===k}).length+'</td>'}).join("")+'<td class="n big">'+x.s.t+'</td></tr>'});
+ if(!r.length)h+='<tr><td colspan="7" class="mu">Belum ada peserta.</td></tr>';
+ return h+'</table></div></div>'+viewElimQ()+viewBr(true)}
+function viewElimQ(){if(cat!=="Horsebow U9")return"";var r=rank(cat).slice(3,3+CUT);if(!r.length)return"";var qm=soMap("Q",cat,qL());
+ var h='<div class="card"><h2>Kualifikasi Peringkat 4\u201311 \u2014 '+cat+'</h2><div class="sc"><table><tr><th>#</th><th>Nama</th><th>Klub</th><th class="n">Panah</th>'+keysFor(cat).map(function(k){return'<th class="n">'+k+'</th>'}).join("")+'<th class="n">Total</th></tr>';
+ r.forEach(function(x,i){h+='<tr><td>'+(i+4)+'</td><td>'+esc(x.p.name)+bdg(qm[x.p.id],x.p.id)+'</td><td class="mu">'+CLUB+'</td><td class="n">'+x.p.arrows.length+'/'+TOTAL+'</td>'+keysFor(cat).map(function(k){return'<td class="n">'+x.p.arrows.filter(function(a){return a===k}).length+'</td>'}).join("")+'<td class="n big">'+x.s.t+'</td></tr>'});
+ return h+'</table></div></div>'}
+function viewBr(live){if(cat!=="Horsebow U9")return live?"":'<div class="card"><h2>Eliminasi — '+cat+'</h2><p class="mu">Kategori ini tidak ada eliminasi. Peringkat akhir berdasarkan skor kualifikasi.</p></div>';var st=3,em=soMap("E",cat,eL()),r=rank(cat).slice(st,st+CUT),h='<div class="card"><h2>Eliminasi — '+cat+'</h2>';
+ if(!r.length)return h+'<p class="mu">Belum ada peserta.</p></div>';
+ var rows=r.map(function(x,i){var A=x.p.elim||[];return{p:x.p,q:i+1+st,e:A.length?tot(A,cat):null,a:A}});
+ rows.sort(function(a,b){if(a.e===null&&b.e===null)return a.q-b.q;if(a.e===null)return 1;if(b.e===null)return -1;return b.e-a.e||sowE(b)-sowE(a)||a.q-b.q});
+ h+='<div class="sc"><table><tr><th>#</th><th>Nama</th><th>Klub</th><th class="n">Panah</th>'+keysFor(cat).map(function(k){return'<th class="n">'+k+'</th>'}).join("")+'<th class="n">Total</th></tr>';
+ rows.forEach(function(x,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(x.p.name)+bdg(em[x.p.id],x.p.id)+' <span class="mu">(Q'+x.q+')</span></td><td class="mu">'+CLUB+'</td><td class="n">'+x.a.length+'/'+TOTAL+'</td>'+keysFor(cat).map(function(k){return'<td class="n">'+x.a.filter(function(a){return a===k}).length+'</td>'}).join("")+'<td class="n big">'+(x.e===null?"":x.e)+'</td></tr>'});
+ return h+'</table></div></div>'}
+function viewBrOld(ro){var B=bracket(cat),names=["Perempat Final","Semi Final","Final"];
+ if(!B)return'<div class="card"><h2>Eliminasi — '+cat+'</h2><p class="mu">Bagan muncul setelah ada minimal 1 peserta di kategori ini (8 besar, seed dari peringkat kualifikasi).</p></div>';
+ var set=/Recurve/.test(cat),h='<div class="card"><h2>Eliminasi Top '+B[0].length*2+' — '+cat+'</h2><p class="mu">'+(set?"Isi poin set (menang 2, seri 1, lebih dulu 6).":"Isi total skor 15 anak panah.")+'</p><div class="br">';
+ B.forEach(function(R,ri){h+='<div class="col"><b class="mu">'+names.slice(3-B.length)[ri]+'</b>';
+  R.forEach(function(m){var s=S.m[m.k]||["",""],w=win(m);
+   [["a",0],["b",1]].forEach(function(x){var p=m[x[0]];h+='<div class="'+(w&&w===p?"w":"")+'"><span>'+(p?'<span class="mu">#'+SM[p.id]+'</span> '+esc(p.name):(m.bye?"BYE":"—"))+'</span>'+(m.bye?'':'<input type="number" min="0" data-k="'+m.k+'" data-i="'+x[1]+'" value="'+(s[x[1]]==null?"":s[x[1]])+'">')+'</div>'});
+   h=h.replace(/(<div class="w">)/,'$1')});
+  h+='</div>'});
+ return h+'</div></div>'}
+function viewInput(){if(cat!=="Horsebow U9")mode="q";var ps=mode==="e"?rank(cat).slice(3,3+CUT).map(function(x){return x.p}):S.players.filter(function(p){return p.cat===cat});
+ if(!ps.find(function(p){return p.id===selP}))selP=ps[0]?ps[0].id:"";
+ var p=S.players.find(function(x){return x.id===selP}),h='<div class="card"><h2>Input skor — '+cat+'</h2><div class="row"><select id="sp">'+ps.map(function(x){return'<option value="'+x.id+'"'+(x.id===selP?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select>'+(cat==="Horsebow U9"?'<button class="btn'+(mode==="q"?' pri':'')+'" data-md="q">Kualifikasi</button><button class="btn'+(mode==="e"?' pri':'')+'" data-md="e">Eliminasi</button>':'')+'</div>';
+ if(!p)return h+'<p class="mu">Tambahkan peserta dulu di tab Peserta.</p></div>';
+ var A=arr(p),n=A.length,endNo=Math.floor(n/END)+1;
+ h+='<p>Rambahan ke-<b>'+Math.min(endNo,TOTAL/END)+'</b> · panah '+n+'/'+TOTAL+' · total <span class="big">'+tot(A,cat)+'</span></p>';
+ h+='<div class="sc"><table class="arrows"><tr><th>Rambahan</th><th colspan="6">Anak panah</th><th class="n">Jumlah</th></tr>';
+ for(var e=0;e<TOTAL/END;e++){var seg=A.slice(e*END,e*END+END),sum=0;seg.forEach(function(a){sum+=val(a,cat)});
+  h+='<tr><td>'+(e+1)+'</td>';
+  for(var j=0;j<END;j++){h+='<td>'+(seg[j]!==undefined?'<span class="v'+seg[j]+'">'+seg[j]+'</span>':'')+'</td>'}
+  h+='<td class="n big">'+(seg.length?sum:"")+'</td></tr>'}
+ h+='</table></div><div class="row" style="margin-top:10px"><input id="qi" type="text" autocomplete="off" autocapitalize="characters" placeholder="Ketik skor, mis. X65M43" style="flex:1;font-size:18px"></div><p class="mu">Karakter yang diterima: '+keysFor(cat).join(", ")+'. Tiap karakter = satu anak panah.</p><div class="bd">';
+ keysFor(cat).forEach(function(k){h+='<button class="v'+k+'" data-a="'+k+'">'+k+'</button>'});
+ h+='</div><button class="btn" id="undo">↶ Hapus panah terakhir</button></div>';h+=viewSO();
+ return h}
+function viewPlayers(){var h='<div class="card"><h2>Tambah peserta</h2><div class="row"><input id="pn" placeholder="Nama"><select id="pk">'+CATS.map(function(c){return'<option'+(c===cat?" selected":"")+'>'+c+'</option>'}).join("")+'</select><button class="btn pri" id="add">Tambah</button></div></div>';
+ h+='<div class="card"><h2>Daftar peserta</h2><table>';
+ S.players.forEach(function(p){h+='<tr><td>'+esc(p.name)+'</td><td class="mu">'+p.cat+'</td><td><button class="btn" data-del="'+p.id+'">Hapus</button></td></tr>'});
+ return h+'</table><p class="mu">Di setiap tab, kategori aktif dipilih di kanan atas.</p></div>'}
+function render(){var a=document.getElementById("app"),f=document.activeElement;if(f&&f.tagName==="INPUT"&&f.id!=="pn"&&f.dataset.k&&false)return;
+ var tabs=user?[["live","Livescore"],["input","Input Skor"],["pl","Peserta"],["out","Keluar"]]:[["live","Livescore"],["login","Login Panitia"]];
+ document.getElementById("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'" class="'+(tab===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("");
+ a.innerHTML=!user?(tab==="login"?viewLogin():viewLive()):tab==="live"?viewLive():tab==="input"?viewInput():viewPlayers();
+ document.getElementById("cat").value=cat;var q=document.getElementById("qi");if(q&&tab==="input")q.focus()}
+document.getElementById("cat").innerHTML=CATS.map(function(c){return"<option>"+c+"</option>"}).join("");
+document.getElementById("cat").onchange=function(e){cat=e.target.value;render()};
+document.addEventListener("click",function(e){var t=e.target;
+ if(t.dataset.t==="out"){auth.signOut()}else if(t.dataset.t){tab=t.dataset.t;render()}
+ if(t.id==="dologin"){auth.signInWithEmailAndPassword(document.getElementById("em").value.trim(),document.getElementById("pw").value).catch(function(){alert("Email atau kata sandi salah")})}
+ if(t.dataset.md){mode=t.dataset.md;render()}
+ if(t.dataset.a){var p=S.players.find(function(x){return x.id===selP});if(p&&p.arrows.length<TOTAL){p.arrows.push(t.dataset.a);save()}}
+ if(t.id==="undo"){var q=S.players.find(function(x){return x.id===selP});if(q&&arr(q).length){arr(q).pop();save()}}
+ if(t.id==="add"){var n=document.getElementById("pn").value.trim();if(n){S.players.push({id:pid(),name:n,club:CLUB,cat:document.getElementById("pk").value,arrows:[]});save();setTimeout(function(){var z=document.getElementById("pn");if(z)z.focus()},0)}}
+ if(t.dataset.del){S.players=S.players.filter(function(x){return x.id!==t.dataset.del});save()}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="pw"){var d=document.getElementById("dologin");if(d)d.click()}
+ if(e.key==="Enter"&&e.target.id==="pn"){var b=document.getElementById("add");if(b)b.click()}
+ if((e.key==="Backspace"||e.key==="Delete")&&e.target.id==="qi"){e.preventDefault();var p=S.players.find(function(x){return x.id===selP});if(p&&arr(p).length){arr(p).pop();save()}}});
+document.addEventListener("input",function(e){var t=e.target;if(t.id!=="qi")return;
+ var p=S.players.find(function(x){return x.id===selP});if(!p){t.value="";return}
+ var ok=keysFor(cat),add=0;
+ t.value.toUpperCase().split("").forEach(function(c){if(ok.indexOf(c)>-1&&arr(p).length<TOTAL){arr(p).push(c);add++}});
+ t.value="";if(add)save()});
+document.addEventListener("change",function(e){var t=e.target;
+ if(t.id==="sp"){selP=t.value;render()}
+ if(t.dataset&&t.dataset.so){var pr=t.dataset.so.split("|"),gg=soGroups(pr[0],cat,pr[0]==="Q"?qL():eL()).filter(function(z){return String(z.t)===pr[1]})[0];if(gg){var ids=gg.ids.slice(),from=ids.indexOf(pr[2]),to=+t.value;if(from>-1){ids.splice(from,1);ids.splice(to,0,pr[2]);S.sr=S.sr||{};S.sr[pr[0]+"|"+cat+"|"+pr[1]]=ids;save()}}
+  
+  }
+ if(t.dataset&&t.dataset.e){S.m["E|"+cat+"|"+t.dataset.e]=t.value===""?"":+t.value;save()}
+ if(t.dataset&&t.dataset.k){var s=S.m[t.dataset.k]||["",""];s[+t.dataset.i]=t.value===""?"":+t.value;S.m[t.dataset.k]=s;save()}});
+render();
+</script>
+</body>
+</html>
